@@ -2,7 +2,7 @@
 
 在 DeepSeek Harness 的输入框旁显示倒计时，帮助你查看当前是高峰还是空闲时段，以及距离下一次切换还有多久。
 
-**版本：0.1.1 · 已验证：Dsh 0.2.1-rc.5 / Windows x64 · MIT**
+**版本：0.1.3 · 已验证：DSH Desktop 0.3.0-rc.4 / Windows x64 · MIT**
 
 ## 怎么看
 
@@ -43,10 +43,10 @@
 
 先启动过一次 Dsh 桌面版，再通过 **应用 → 退出** 完全退出。
 
-下载 `dsh-peak-timer-0.1.1.tgz` 后，在终端运行以下命令。将路径换成安装包的实际位置：
+下载 `dsh-peak-timer-0.1.3.tgz` 后，在终端运行以下命令。将路径换成安装包的实际位置：
 
 ```text
-dsh plugin --profile desktop add "C:\Downloads\dsh-peak-timer-0.1.1.tgz" --offline
+dsh plugin --profile desktop add "C:\Downloads\dsh-peak-timer-0.1.3.tgz" --offline
 ```
 
 重新打开 Dsh，计时器会自动出现在输入框旁。
@@ -115,7 +115,7 @@ npm test
 
 构建不联网，不需要额外的打包器。源码在 `src`，构建产物在 `lib`；时间与节假日逻辑集中在 `src/calendar.cjs`。
 
-测试覆盖高峰边界、午休、周末、节假日、北京时间、跨年提示、补充日历及客户端加载。真实桌面已验证新会话中的显示和宽／窄布局；已有对话使用相同输入框插槽，尚未通过实际模型对话测试。
+测试覆盖高峰边界、午休、周末、节假日、北京时间、跨年提示、补充日历及客户端加载。已在 DSH Desktop 0.3.0-rc.4 中确认 Host 插件激活、客户端 `conversation.input.right` 插槽注册成功；真实模型对话中的显示与宽／窄布局仍需实测。
 
 兼容范围与已验证版本见下方兼容性说明。
 
@@ -130,4 +130,4 @@ npm test
 
 ## 兼容性
 
-支持 Dsh `0.2.0-rc.2` 及 `0.2.1` 系列（从 rc.2 起）。已验证 Windows x64 上的 `0.2.1-rc.2`、`0.2.1-rc.5`。同一系列的小更新不会仅因版本号变化被停用；升级到 `0.2.2` 及以上仍需重新验证接口。
+支持 DSH `^0.3.0-rc.4`（`engines.dsh`）。已在 Windows x64 的 DSH Desktop `0.3.0-rc.4` 上验证安装、Host 激活与客户端输入框右侧插槽注册；更早的 `0.2.x` 不在本版本的兼容范围内。
