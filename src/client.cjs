@@ -34,10 +34,10 @@ function PeakTimer({form}) {
       // composer card and keep the footer inside the same input assembly.
       setBottom(config.placement === 'bottom' || card.clientWidth < 650);
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(card);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(card);
     measure();
-    return () => {observer.disconnect(); footer.remove();};
+    return () => {observer?.disconnect(); footer.remove();};
   }, [config.placement]);
   const state = scheduleAt(now, config);
   const remaining = countdown(state.next, now);
@@ -55,15 +55,25 @@ function PeakTimer({form}) {
     bottom && mount ? createPortal(badge,mount) : null);
 }
 const inject = ['slots','configForms'];
+class PeakTimerBoundary extends React.Component {
+  constructor(props){super(props);this.state={failed:false};}
+  static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(error){try{console.warn('[dsh-peak-timer] 当前 DSH 版本不兼容，计时器已停用：', error);}catch{}}
+  render(){return this.state.failed ? null : h(PeakTimer,this.props);}
+}
 function apply(ctx) {
+  if (!ctx || typeof ctx.effect !== 'function') return;
+  if (!ctx?.slots || typeof ctx.slots.inject !== 'function' || typeof ctx.slots.register !== 'function') return;
+  if (!ctx.configForms || typeof ctx.configForms.get !== 'function') return;
+  const form = ctx.configForms.get(ENTRY_ID);
+  if (!form || typeof form.subscribe !== 'function' || typeof form.getSnapshot !== 'function') return;
   ctx.effect(() => {
     const style = document.createElement('style'); style.dataset.plugin = ENTRY_ID;
     style.textContent = TIMER_CSS; document.head.appendChild(style);
     return () => style.remove();
   });
-  const form = ctx.configForms.get(ENTRY_ID);
   ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
     name:'conversation.input.right', id:ENTRY_ID, order:100, inject:()=>({form})
-  }, PeakTimer));
+  }, PeakTimerBoundary));
 }
-module.exports = {apply,inject,PeakTimer};
+module.exports = {apply,inject,PeakTimer,PeakTimerBoundary};
